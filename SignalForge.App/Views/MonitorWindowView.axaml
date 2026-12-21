@@ -1,0 +1,246 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+						 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+						 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+						 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+						 xmlns:ScottPlot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+						 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+						 x:Class="SignalForge.App.Views.MonitorWindowView">
+	<Grid RowDefinitions="54, *"
+				ColumnDefinitions="250, *, 304">
+		<!-- Header (COM, BAUD, DISCONNECT/CONNECT, RECORDING DISPLAY, PLAY/PAUSE, DELETE, SEARCH) -->
+		<Border Grid.Row="0"
+						Grid.ColumnSpan="3"
+						Background="#2D2D30"
+						Padding="10,6">
+			<Grid ColumnDefinitions="240, 130, 100, 150, 65, 40, *, 260, 85"
+						ColumnSpacing="10">
+				<!-- COM PORT -->
+				<Border Grid.Column="0"
+								BorderBrush="LightGray"
+								BorderThickness="1"
+								Padding="6"
+								CornerRadius="6">
+					<Grid ColumnDefinitions="15, *" ColumnSpacing="6">
+						<Ellipse Width="9"
+										 Height="9"
+										 Fill="Green"
+										 VerticalAlignment="Center" />
+						<ComboBox Grid.Column="1"
+											Background="Transparent"
+											VerticalAlignment="Center" Width="200">
+						</ComboBox>
+					</Grid>
+				</Border>
+				<!-- BAUD RATE -->
+				<ComboBox Grid.Column="1"
+									SelectedIndex="0"
+									VerticalAlignment="Center">
+					<ComboBoxItem Content="115200 baud" />
+				</ComboBox>
+				<!-- DISCONNECT/CONNECT -->
+				<Button Grid.Column="2"
+								Background="Transparent"
+								BorderBrush="LightGray"
+								Foreground="Green"
+								Content="Disconnect" />
+				<!-- RECORDING DISPLAY -->
+				<Border Grid.Column="3">
+					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+						<Ellipse Width="9" Height="9" Fill="Red"/>
+						<TextBlock>Recording</TextBlock>
+						<TextBlock>00:00:00</TextBlock>
+					</StackPanel>
+				</Border>
+				<!-- PLAY/PAUSE -->
+				<Button Grid.Column="4" Content="Pause"/>
+				<!-- DELETE -->
+				<Button Grid.Column="5" Content="🗑" FontSize="12" FontWeight="600" />
+				<!-- SEARCH BAR -->
+				<TextBox Grid.Column="7"
+								 PlaceholderText="⌕  Search messages..."
+								 VerticalAlignment="Center" />
+				<Button Grid.Column="8" Content="Export" />
+			</Grid>
+		</Border>
+
+		<!-- Main Content (Channels, Live graph, Live Analysis) -->
+		<!-- Channels Panel -->
+		<Border Grid.Row="1"
+						Grid.Column="0"
+						BorderBrush="Black"
+						BorderThickness="2">
+			<Grid RowDefinitions="48, 150, Auto" >
+				<!-- Channel Header -->
+				<Grid Grid.Row="0"
+							ColumnDefinitions="Auto, Auto, *, Auto"
+							Margin="14,0" VerticalAlignment="Center">
+					<TextBlock Grid.Column="0" Text="Channels  " FontWeight="Bold"/>
+					<TextBlock Grid.Column="1" Text="[Placeholder] detected"/>
+					<Button Grid.Column="3" Content="+" Padding="8, 4"/>
+				</Grid>
+				<Grid Grid.Row="1">
+					<StackPanel Margin="14, 4" Spacing="18">
+						<!-- Channels HERE TODO -->
+						<ScrollViewer >
+							
+						</ScrollViewer>
+					</StackPanel>
+				</Grid>
+				<Border Grid.Row="2" Margin="14">
+					<!-- Saved File with data -->
+					<StackPanel>
+						<TextBlock Text="File" />
+						<TextBlock Text="[File Name Placeholder]"/>
+					</StackPanel>
+				</Border>
+			</Grid>
+		</Border>
+
+		<!-- Live Graph/Monitor -->
+		<Grid Grid.Row="1"
+					Grid.Column="1"
+					RowDefinitions="280, *"
+					Margin="10"
+					RowSpacing="10">
+			<Border Grid.Row="0"
+							Padding="12">
+				<Grid RowDefinitions="32, *">
+					<Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto">
+						<TextBlock Text="Live graph" FontWeight="Bold"/>
+					</Grid>
+					<ScottPlot:AvaPlot Grid.Row="1" x:Name="LiveGraph"/>
+				</Grid>
+			</Border>
+			<Border Grid.Row="1"
+							Padding="10">
+				<Grid RowDefinitions="36, 36, *, 42">
+					<!-- TABS -->
+					<StackPanel Grid.Row="0"
+											Spacing="8">
+					</StackPanel>
+					<!-- FILTERS -->
+					<StackPanel Grid.Row="1"
+											Spacing="6">
+					</StackPanel>
+					<!-- CONSOLE OUTPUT -->
+					<Border Grid.Row="2"
+									CornerRadius="4"
+									Padding="8">
+						<ScrollViewer>
+							<TextBlock Text="12:41:06.902		RX	INFO	System initialized"
+												 Background="Black"
+												 Foreground="LightGray"
+												 VerticalAlignment="Stretch"
+												  />
+						</ScrollViewer>
+					</Border>
+					<Grid Grid.Row="3"
+								ColumnDefinitions="*, Auto, Auto"
+								ColumnSpacing="8"
+								Margin="0,8,0,0">
+						<TextBox Grid.Column="0" PlaceholderText="Send a command to the device"/>
+						<Button Grid.Column="1" Content="➤ Send"/>
+					</Grid>
+				</Grid>
+
+			</Border>
+		</Grid>
+		<!-- Live Analysis -->
+		<Border Grid.Row="1" Grid.Column="2" BorderBrush="Black" BorderThickness="2">
+			<StackPanel Orientation="Vertical" Spacing="8">
+				<Border BorderBrush="LightSlateGray" BorderThickness="1" Padding="6"><TextBlock Text="Live analysis" /></Border>
+
+				<Border BorderBrush="LightSlateGray" BorderThickness="1" Padding="6" Margin="6" CornerRadius="6">
+					<StackPanel>
+						<TextBlock Text="Average"/>
+						<TextBlock Text="[Placeholder]"/>
+					</StackPanel>
+				</Border>
+
+				<Grid RowDefinitions="*, *" ColumnDefinitions="*, *, *" RowSpacing="8" ColumnSpacing="8" Margin="8">
+					<!-- Min -->
+					<Grid Grid.Row="0" Grid.Column="0">
+						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
+							<StackPanel>
+								<TextBlock Text="Min" />
+								<TextBlock Text="0"/>
+							</StackPanel>
+						</Border>
+					</Grid>
+
+					<!-- Max -->
+					<Grid Grid.Row="0" Grid.Column="1">
+						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
+							<StackPanel>
+								<TextBlock Text="Max" />
+								<TextBlock Text="0"/>
+							</StackPanel>
+						</Border>
+					</Grid>
+
+					<!-- Range -->
+					<Grid Grid.Row="0" Grid.Column="2">
+						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
+							<StackPanel>
+								<TextBlock Text="Range" />
+								<TextBlock Text="0"/>
+							</StackPanel>
+						</Border>
+					</Grid>
+
+					<!-- Std dev -->
+					<Grid Grid.Row="1" Grid.Column="0">
+						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
+							<StackPanel>
+								<TextBlock Text="Std dev" />
+								<TextBlock Text="0"/>
+							</StackPanel>
+						</Border>
+					</Grid>
+
+					<!-- Median -->
+					<Grid Grid.Row="1" Grid.Column="1">
+						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
+							<StackPanel>
+								<TextBlock Text="Median" />
+								<TextBlock Text="0"/>
+							</StackPanel>
+						</Border>
+					</Grid>
+
+					<!-- RMS -->
+					<Grid Grid.Row="1" Grid.Column="2">
+						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
+							<StackPanel>
+								<TextBlock Text="RMS" />
+								<TextBlock Text="0"/>
+							</StackPanel>
+						</Border>
+					</Grid>
+
+				</Grid>
+				<Border BorderBrush="LightGray" BorderThickness="1" Margin="8" CornerRadius="6">
+					<StackPanel Margin="8">
+						<Grid ColumnDefinitions="100, *, 110" VerticalAlignment="Center">
+							<TextBlock Grid.Column="0" Text="DETECTED AS" />
+							<Button Grid.Column="2" Content="Edit channel" />
+						</Grid>
+						<Grid ColumnDefinitions="110, *" RowDefinitions="*, *, *, *" RowSpacing="6">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="Type"/>
+							<TextBlock Grid.Row="0" Grid.Column="1" Text="Integer"/>
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="Unit"/>
+							<TextBlock Grid.Row="1" Grid.Column="1" Text="Counts"/>
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Text="Resolution"/>
+							<TextBlock Grid.Row="2" Grid.Column="1" Text="12-bit 0 - 4095"/>
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Text="Source"/>
+							<TextBlock Grid.Row="3" Grid.Column="1" Text="key: value"/>
+						</Grid>
+					</StackPanel>
+				</Border>
+			</StackPanel>
+		</Border>
+	</Grid>
+</UserControl>
