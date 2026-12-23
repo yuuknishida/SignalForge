@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="360" d:DesignHeight="170"
+        x:Class="SignalForge.App.Views.EditTextDialog"
+        Title="Edit Channel"
+				Width="360" Height="170"
+				WindowStartupLocation="CenterOwner" 
+				CanResize="False">
+	<Grid Margin="15" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto, *" RowSpacing="12" ColumnSpacing="12">
+		<TextBlock Grid.Row="0" Text="Channel Name" VerticalAlignment="Center" />
+		<TextBox Grid.Row="0" Grid.Column="1" x:Name="ChannelNameInput" Text="" />
+
+		<TextBlock Grid.Row="1" Text="Channel Unit" VerticalAlignment="Center" />
+		<TextBox Grid.Row="1" Grid.Column="1" x:Name="ChannelUnitInput" />
+		
+		<Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="Auto, *, Auto">
+			<Button Grid.Column="0" Content="Delete" Click="DeleteChannel" Foreground="Red" />
+			<Button Grid.Column="2" HorizontalAlignment="Right" Content="Save" Click="SaveChannelEdit"/>
+		</Grid>
+		
+	</Grid>
+</Window>

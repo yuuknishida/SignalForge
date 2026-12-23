@@ -16,6 +16,6 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-		<views:MonitorWindowView/>
+		<views:MonitorWindowView DataContext="{Binding Monitor}" />
 
 </Window>

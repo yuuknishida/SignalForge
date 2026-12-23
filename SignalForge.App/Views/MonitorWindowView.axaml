@@ -3,15 +3,20 @@
 						 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 						 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 						 xmlns:ScottPlot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+						 xmlns:vm="using:SignalForge.App.ViewModels"
+						 xmlns:models="using:SignalForge.Core.Models"
 						 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-						 x:Class="SignalForge.App.Views.MonitorWindowView">
+						 x:Class="SignalForge.App.Views.MonitorWindowView"
+						 x:DataType="vm:MonitorViewModel">
 	<Grid RowDefinitions="54, *"
 				ColumnDefinitions="250, *, 304">
 		<!-- Header (COM, BAUD, DISCONNECT/CONNECT, RECORDING DISPLAY, PLAY/PAUSE, DELETE, SEARCH) -->
 		<Border Grid.Row="0"
 						Grid.ColumnSpan="3"
 						Background="#2D2D30"
-						Padding="10,6">
+						Padding="10,6"
+						DataContext="{Binding ActiveDevice}"
+						x:DataType="models:Device">
 			<Grid ColumnDefinitions="240, 130, 100, 150, 65, 40, *, 260, 85"
 						ColumnSpacing="10">
 				<!-- COM PORT -->
@@ -27,34 +32,44 @@
 										 VerticalAlignment="Center" />
 						<ComboBox Grid.Column="1"
 											Background="Transparent"
-											VerticalAlignment="Center" Width="200">
+											VerticalAlignment="Center"
+											Width="200"
+											ItemsSource="{ReflectionBinding $parent[UserControl].DataContext.AvailablePorts}"
+											SelectedItem="{Binding PortName, Mode=TwoWay}">
 						</ComboBox>
 					</Grid>
 				</Border>
 				<!-- BAUD RATE -->
 				<ComboBox Grid.Column="1"
 									SelectedIndex="0"
-									VerticalAlignment="Center">
-					<ComboBoxItem Content="115200 baud" />
+									VerticalAlignment="Center"
+									ItemsSource="{ReflectionBinding $parent[UserControl].DataContext.CommonBaudRates}"
+									SelectedItem="{Binding Baudrate, Mode=TwoWay}" HorizontalAlignment="Stretch">
 				</ComboBox>
 				<!-- DISCONNECT/CONNECT -->
-				<Button Grid.Column="2"
-								Background="Transparent"
-								BorderBrush="LightGray"
-								Foreground="Green"
-								Content="Disconnect" />
+				<TextBlock Grid.Column="2"
+									 Background="Transparent"
+									 Foreground="LightGray"
+									 Text="{ReflectionBinding $parent[UserControl].DataContext.CurrentState}"
+									 VerticalAlignment="Center"
+									 HorizontalAlignment="Center" />
 				<!-- RECORDING DISPLAY -->
 				<Border Grid.Column="3">
-					<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+					<StackPanel Orientation="Horizontal"
+											VerticalAlignment="Center"
+											Spacing="6"
+											HorizontalAlignment="Left">
 						<Ellipse Width="9" Height="9" Fill="Red"/>
 						<TextBlock>Recording</TextBlock>
-						<TextBlock>00:00:00</TextBlock>
+						<TextBlock Text="{ReflectionBinding $parent[UserControl].DataContext.RecordingDisplay}"></TextBlock>
 					</StackPanel>
 				</Border>
 				<!-- PLAY/PAUSE -->
-				<Button Grid.Column="4" Content="Pause"/>
+				<Button Grid.Column="4"
+								Content="{ReflectionBinding $parent[UserControl].DataContext.RecordingStatus}"
+								Command="{ReflectionBinding $parent[UserControl].DataContext.ToggleRecordingCommand}" />
 				<!-- DELETE -->
-				<Button Grid.Column="5" Content="🗑" FontSize="12" FontWeight="600" />
+				<Button Grid.Column="5" Content="🗑" FontSize="12" FontWeight="600" Command="{ReflectionBinding $parent[UserControl].DataContext.ResetRecordingCommand}" />
 				<!-- SEARCH BAR -->
 				<TextBox Grid.Column="7"
 								 PlaceholderText="⌕  Search messages..."
@@ -69,22 +84,35 @@
 						Grid.Column="0"
 						BorderBrush="Black"
 						BorderThickness="2">
-			<Grid RowDefinitions="48, 150, Auto" >
+			<Grid RowDefinitions="48, 250, Auto" >
 				<!-- Channel Header -->
 				<Grid Grid.Row="0"
-							ColumnDefinitions="Auto, Auto, *, Auto"
+							ColumnDefinitions="Auto, *, Auto"
 							Margin="14,0" VerticalAlignment="Center">
 					<TextBlock Grid.Column="0" Text="Channels  " FontWeight="Bold"/>
-					<TextBlock Grid.Column="1" Text="[Placeholder] detected"/>
-					<Button Grid.Column="3" Content="+" Padding="8, 4"/>
+					<TextBlock Grid.Column="1" Text="TBD" TextTrimming="CharacterEllipsis" />
+					<Button Grid.Column="2" Content="+" Padding="8, 4" Command="{ReflectionBinding $parent[UserControl].DataContext.CreateDataChannelCommand}" />
 				</Grid>
 				<Grid Grid.Row="1">
-					<StackPanel Margin="14, 4" Spacing="18">
+					<ListBox x:Name="ChannelList"
+									 Margin="14, 4"
+									 ItemsSource="{Binding DataChannels}"
+									 SelectedItem="{Binding SelectedChannel, Mode=TwoWay}"
+									 DoubleTapped="OnEditChannelDoubleTapped">
 						<!-- Channels HERE TODO -->
-						<ScrollViewer >
-							
-						</ScrollViewer>
-					</StackPanel>
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="models:DataChannel">
+								<Grid ColumnDefinitions="Auto, Auto, *, Auto"
+											ColumnSpacing="8"
+											Background="Transparent">
+									<TextBlock Grid.Column="0" Text="{Binding ChannelName}"/>
+									<TextBlock Grid.Column="1" Text="{Binding Unit}"/>
+									<TextBlock Grid.Column="3" Text="{Binding Data}" HorizontalAlignment="Right" />
+								</Grid>
+
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 				</Grid>
 				<Border Grid.Row="2" Margin="14">
 					<!-- Saved File with data -->
@@ -131,7 +159,8 @@
 												 Background="Black"
 												 Foreground="LightGray"
 												 VerticalAlignment="Stretch"
-												  />
+												 Padding="8"
+												 />
 						</ScrollViewer>
 					</Border>
 					<Grid Grid.Row="3"
@@ -153,7 +182,7 @@
 				<Border BorderBrush="LightSlateGray" BorderThickness="1" Padding="6" Margin="6" CornerRadius="6">
 					<StackPanel>
 						<TextBlock Text="Average"/>
-						<TextBlock Text="[Placeholder]"/>
+						<TextBlock Text="{Binding Average, StringFormat='{}{0:0.00#}'}"/>
 					</StackPanel>
 				</Border>
 
@@ -163,7 +192,7 @@
 						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
 							<StackPanel>
 								<TextBlock Text="Min" />
-								<TextBlock Text="0"/>
+								<TextBlock Text="{Binding Min, StringFormat='{}{0:0.00#}'}"/>
 							</StackPanel>
 						</Border>
 					</Grid>
@@ -173,7 +202,7 @@
 						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
 							<StackPanel>
 								<TextBlock Text="Max" />
-								<TextBlock Text="0"/>
+								<TextBlock Text="{Binding Max, StringFormat='{}{0:0.00#}'}"/>
 							</StackPanel>
 						</Border>
 					</Grid>
@@ -183,7 +212,7 @@
 						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
 							<StackPanel>
 								<TextBlock Text="Range" />
-								<TextBlock Text="0"/>
+								<TextBlock Text="{Binding Range, StringFormat='{}{0:0.00#}'}"/>
 							</StackPanel>
 						</Border>
 					</Grid>
@@ -193,7 +222,7 @@
 						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
 							<StackPanel>
 								<TextBlock Text="Std dev" />
-								<TextBlock Text="0"/>
+								<TextBlock Text="{Binding Stddev, StringFormat='{}{0:0.00#}'}"/>
 							</StackPanel>
 						</Border>
 					</Grid>
@@ -203,7 +232,7 @@
 						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
 							<StackPanel>
 								<TextBlock Text="Median" />
-								<TextBlock Text="0"/>
+								<TextBlock Text="{Binding Median, StringFormat='{}{0:0.00#}'}"/>
 							</StackPanel>
 						</Border>
 					</Grid>
@@ -213,7 +242,7 @@
 						<Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="8">
 							<StackPanel>
 								<TextBlock Text="RMS" />
-								<TextBlock Text="0"/>
+								<TextBlock Text="{Binding Rms, StringFormat='{}{0:0.00#}'}"/>
 							</StackPanel>
 						</Border>
 					</Grid>

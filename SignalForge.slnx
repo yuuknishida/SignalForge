@@ -1,0 +1,4 @@
+<Solution>
+	<Project Path="SignalForge.App/SignalForge.App.csproj"/>
+	<Project Path="SignalForge.Core/SignalForge.Core.csproj"/>
+</Solution>

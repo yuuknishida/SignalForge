@@ -13,7 +13,7 @@ namespace SignalForge.Core.Models
 		private int _baudrate = 9600;
 		private int _databits = 8;
 		private Parity _parity = Parity.None;
-		private StopBits _stopBits = StopBits.None;
+		private StopBits _stopBits = StopBits.One;
 		private Handshake _handshake = Handshake.None;
 		private Encoding _encodingName = Encoding.UTF8;
 		private bool _dtrEnable;
@@ -30,7 +30,7 @@ namespace SignalForge.Core.Models
 			get => _portName;
 			set
 			{
-				SetProperty(ref _portName, value);
+				SetProperty(ref _portName, value ?? "");
 			}
 		}
 
@@ -54,7 +54,7 @@ namespace SignalForge.Core.Models
 
 		public Parity Parity
 		{
-			get => Parity;
+			get => _parity;
 			set
 			{
 				SetProperty(ref _parity, value);
