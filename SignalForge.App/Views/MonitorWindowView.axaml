@@ -17,14 +17,16 @@
 						Padding="10,6"
 						DataContext="{Binding ActiveDevice}"
 						x:DataType="models:Device">
-			<Grid ColumnDefinitions="240, 130, 100, 150, 65, 40, *, 260, 85"
+			<Grid ColumnDefinitions="240, 50
+			
+			, 100, 150, 65, 40, *, 260, 85"
 						ColumnSpacing="10">
 				<!-- COM PORT -->
 				<Border Grid.Column="0"
 								BorderBrush="LightGray"
 								BorderThickness="1"
 								Padding="6"
-								CornerRadius="6">
+								CornerRadius="6" >
 					<Grid ColumnDefinitions="15, *" ColumnSpacing="6">
 						<Ellipse Width="9"
 										 Height="9"
@@ -35,17 +37,15 @@
 											VerticalAlignment="Center"
 											Width="200"
 											ItemsSource="{ReflectionBinding $parent[UserControl].DataContext.AvailablePorts}"
-											SelectedItem="{Binding PortName, Mode=TwoWay}">
+											SelectedItem="{Binding PortName, Mode=TwoWay}"
+											x:Name="ConnectedDevice">
 						</ComboBox>
 					</Grid>
 				</Border>
-				<!-- BAUD RATE -->
-				<ComboBox Grid.Column="1"
-									SelectedIndex="0"
-									VerticalAlignment="Center"
-									ItemsSource="{ReflectionBinding $parent[UserControl].DataContext.CommonBaudRates}"
-									SelectedItem="{Binding Baudrate, Mode=TwoWay}" HorizontalAlignment="Stretch">
-				</ComboBox>
+				<!-- Serial Settings -->
+				<Button Grid.Column="1" Command="{Binding OpenSerialSettingsPopupCommand}">
+					<PathIcon Data="{StaticResource SettingsGearIcon}" Width="16" Height="16"/>
+				</Button>
 				<!-- DISCONNECT/CONNECT -->
 				<TextBlock Grid.Column="2"
 									 Background="Transparent"

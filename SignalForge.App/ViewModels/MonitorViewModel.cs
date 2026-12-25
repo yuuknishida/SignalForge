@@ -7,7 +7,6 @@ using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Diagnostics;
-using System.ComponentModel.DataAnnotations;
 namespace SignalForge.App.ViewModels;
 
 public partial class MonitorViewModel : ViewModelBase
@@ -22,12 +21,17 @@ public partial class MonitorViewModel : ViewModelBase
 	// Serial Port Variables
 	[ObservableProperty]
 	public partial Device? ActiveDevice { get; set; } = new Device();
-	public SerialPort? SerialPort;
+	// The open port, null when disconnected
+	private SerialPort? SerialPort;
+
+	// Options lists for the connection settings UI
 	public Parity[] AvailableParities { get; } = Enum.GetValues<Parity>();
 	public StopBits[] AvailableStopBits { get; } = Enum.GetValues<StopBits>();
 	public Handshake[] AvailableHandshakes { get; } = Enum.GetValues<Handshake>();
 	public int[] CommonBaudRates { get; } = { 9600, 19200, 38400, 57600, 115200 };
 	public ObservableCollection<string> AvailablePorts { get; } = new();
+
+	// ---- Channels ----
 	public ObservableCollection<DataChannel> DataChannels { get; } = new();
 	[ObservableProperty]
 	public partial DataChannel? SelectedChannel { get; set; }
@@ -35,11 +39,11 @@ public partial class MonitorViewModel : ViewModelBase
 	public partial ConnectionState CurrentState { get; set; }
 
 	// Recording
-	private Stopwatch Stopwatch = new();
+	private readonly Stopwatch _recordingStopwatch = new();
 	[ObservableProperty]
 	private string recordingDisplay;
 	[ObservableProperty]
-	private string recordingStatus;
+	private string recordingStatus;	// Holds toggle button text: "Play" or "Pause"
 
 	// Metrics Display Average, Min, Max, Range, Std dev, Median, RMS
 	[ObservableProperty] private double average;
@@ -50,21 +54,19 @@ public partial class MonitorViewModel : ViewModelBase
 	[ObservableProperty] private double median;
 	[ObservableProperty] private double rms;
 
-	// CreateDataChannel
-	// For creating new Channels for the microcontroller. 
-	// Channels are the data receiving from the MCU
-	// Connected to Add Channel Button in MonitorWindowView
+	// Adds a new channel {boudn to Add Channel button}
+	// A channel represents one data stream received from the MCU
 	[RelayCommand]
 	public void CreateDataChannel()
 	{
 		var channel = new DataChannel { ChannelName = $"Channel {DataChannels.Count + 1}", Unit = "na" };
+		// Nothing in this class reads from SerialPort yet. Remove once real acquisition is in place
 		for(int i=0;i<100;i++){ channel.AddSample(Math.Sin(i / 20.0)); }
 		DataChannels.Add(channel);
 	}
 
-	// MonitorPortAsync
-	// Constant loop to monitor the serial connection.
-	// handles when connection is disconnected or connecting
+	// Polls every 150 ms (plus work time): refreshes the port list, timer and statistics,
+	// then connects or disconnects depending on whether the selected port is present
 	private async Task MonitorPortAsync()
 	{
 		while (true)
@@ -77,17 +79,21 @@ public partial class MonitorViewModel : ViewModelBase
 				string? name = ActiveDevice?.PortName;
 				bool portExists = !string.IsNullOrEmpty(name) && AvailablePorts.Contains(name);
 
+				// Auto-connect as soon as the selected port is available.
 				if (portExists && CurrentState == ConnectionState.Disconnected)
 				{
 					await ConnectAsync();
 				}
+				// Port unplugged, deselected or closed underneath us.
 				else if (CurrentState == ConnectionState.Connected && (!portExists || SerialPort?.IsOpen != true))
 				{
 					await DisconnectAsync();
 
+					// Clear the selection so we don't immediately reconnect
 					if (ActiveDevice is not null)
 						ActiveDevice.PortName = "";
 				}
+				// Error is held until selection goes away, to avoid retrying every cycle
 				else if (CurrentState == ConnectionState.Error && !portExists)
 				{
 					CurrentState = ConnectionState.Disconnected;
@@ -102,9 +108,10 @@ public partial class MonitorViewModel : ViewModelBase
 		}
 	}
 
-	// Handles connecting from MCU
+	// Opens a port for the active device and updates CurrentState
 	private async Task ConnectAsync()
 	{
+		// Capture locally in case ActiveDevice changes while we await
 		var device = ActiveDevice;
 		if (device is null) return;
 		CurrentState = ConnectionState.Connecting;
@@ -121,10 +128,11 @@ public partial class MonitorViewModel : ViewModelBase
 		{
 			System.Diagnostics.Debug.WriteLine($"Connect failed: {ex.Message}");
 			CurrentState = ConnectionState.Error;
+			
 		}
 	}
 
-	// Handles disconnecting from MCU
+	// Closes and releases the current port
 	private async Task DisconnectAsync()
 	{
 		CurrentState = ConnectionState.Disconnecting;
@@ -132,6 +140,7 @@ public partial class MonitorViewModel : ViewModelBase
 		var port = SerialPort;
 		SerialPort = null;
 
+		// close off the UI thread. Close and dispose are guarded separate so that a failure in close does not skip dispose
 		await Task.Run(() =>
 		{
 			try { if (port?.IsOpen == true) port.Close(); }
@@ -144,7 +153,7 @@ public partial class MonitorViewModel : ViewModelBase
 		CurrentState = ConnectionState.Disconnected;
 	}
 
-	// Constantly refreshes the port names the computer is connected to
+	// Syncs AvailablePorts with the OS, changing only what differs so that UI binding are not reset on every poll
 	private void RefreshPorts()
 	{
 		var currentPorts = SerialPort.GetPortNames();
@@ -158,39 +167,47 @@ public partial class MonitorViewModel : ViewModelBase
 			ActiveDevice.PortName = "";
 	}
 
-	// Functions for Recorder module
+	// ---- Recording ----
+
+	// Refreshes the elapsed time text.
 	private void UpdateRecordingTime()
 	{
-		TimeSpan ts = TimeSpan.FromMilliseconds(Stopwatch.ElapsedMilliseconds);
+		TimeSpan ts = TimeSpan.FromMilliseconds(_recordingStopwatch.ElapsedMilliseconds);
 		RecordingDisplay = ts.ToString(@"hh\:mm\:ss");
 	}
 
+	// Starts, pauses or resumes the recording timer
 	[RelayCommand]
 	public void ToggleRecording()
 	{
-		if (!Stopwatch.IsRunning)
+		if (!_recordingStopwatch.IsRunning)
 		{
-			Stopwatch.Start();
+			_recordingStopwatch.Start();
 			RecordingStatus = "Pause";
 		}
 		else
 		{
-			Stopwatch.Stop();
+			_recordingStopwatch.Stop();
 			RecordingStatus = "Play";
 		}
 	}
 
+	// Stops the timer and returns it to zero
 	[RelayCommand]
 	public void ResetRecording()
 	{
-		Stopwatch.Reset();
+		_recordingStopwatch.Reset();
 		RecordingStatus = "Play";
 		RecordingDisplay = "00:00:00";
 	}
 
-	// Live analysis metrics
+	// ---- Live Analysis ----
+
+	// Channel and data version last analyzed, used to skip unchanged data.
 	private DataChannel? _analysisChannel;
 	private long _analysisVersion = -1;
+
+	// Recalculates statistics when the selected channel or its data changes
 	public void UpdateLiveAnalysis()
 	{
 		var channel = SelectedChannel;

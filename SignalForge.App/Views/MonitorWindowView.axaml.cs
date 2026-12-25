@@ -7,6 +7,11 @@ using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using SignalForge.Core.Models;
+using Avalonia.Interactivity;
+using System.ComponentModel.Design;
+using System.Runtime.InteropServices.Java;
+using System.IO.Ports;
+using CommunityToolkit.Mvvm.Input;
 
 namespace SignalForge.App.Views;
 
@@ -49,10 +54,10 @@ public partial class MonitorWindowView : UserControl
 
 		if (TopLevel.GetTopLevel(this) is not Window parentWindow) return;
 
-		var editWindow = new EditTextDialog(selectedChannel);
+		var editWindow = new EditChannelPopup(selectedChannel);
 		var result = await editWindow.ShowDialog<EditDialogResult>(parentWindow);
 
-		switch(result)
+		switch (result)
 		{
 			case EditDialogResult.Saved:
 				selectedChannel.ChannelName = editWindow.ChannelNameInput?.Text ?? string.Empty;
@@ -62,6 +67,27 @@ public partial class MonitorWindowView : UserControl
 			case EditDialogResult.Deleted:
 				if (DataContext is MonitorViewModel vm)
 					vm.DataChannels.Remove(selectedChannel);
+				break;
+		}
+	}
+
+	private async void OpenSerialSettingsPopup(object? sender, RoutedEventArgs e)
+	{
+		if (ConnectedDevice.SelectedItem is not Device activeDevice) return;
+		if (TopLevel.GetTopLevel(this) is not Window parentWindow) return;
+
+		var editWindow = new EditSerialSettingsPopup(activeDevice);
+		var result = await editWindow.ShowDialog<EditDialogResult>(parentWindow);
+
+		switch (result)
+		{
+			case EditDialogResult.Saved:
+				activeDevice.PortName = editWindow.SerialPortInput.Text!;
+				activeDevice.Baudrate = (int)editWindow.BaudrateInput.SelectedItem!;
+				activeDevice.DataBits = (int)editWindow.DatabitsInput.SelectedItem!;
+				activeDevice.Parity = (Parity)editWindow.ParityInput.SelectedItem!;
+				activeDevice.StopBits = (StopBits)editWindow.StopbitsInput.SelectedItem!;
+				activeDevice.Handshake = (Handshake)editWindow.HandshakeInput.SelectedItem!;
 				break;
 		}
 	}

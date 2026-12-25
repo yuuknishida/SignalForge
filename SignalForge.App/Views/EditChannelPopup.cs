@@ -7,14 +7,14 @@ using SignalForge.Core.Models;
 
 namespace SignalForge.App.Views;
 
-public partial class EditTextDialog : Window
+public partial class EditChannelPopup : Window
 {
-	public EditTextDialog()
+	public EditChannelPopup()
 	{
 		InitializeComponent();
 	}
 
-	public EditTextDialog(DataChannel channel) : this()
+	public EditChannelPopup(DataChannel channel) : this()
 	{
 		ChannelNameInput.Text = channel.ChannelName;
 		ChannelUnitInput.Text = channel.Unit;

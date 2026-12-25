@@ -1,12 +1,43 @@
+# .NET
 bin/
 obj/
 artifacts/
+TestResults/
+*.log
 
+# IDEs
 .vs/
+.vscode/
 .idea/
 *.user
 *.suo
 
+# OS
 .DS_Store
 Thumbs.db
+
+# Secrets
 .env
+
+# STM32CubeIDE firmware
+firmware/**/build/
+firmware/**/cmake-build-*/
+firmware/**/Drivers/
+.cache/
+
+# STM32 firmware: compiled artifacts
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.su
+*.cyclo
+*.srec
+
+# STM32CubeMX / CubeIDE local state
+.mxproject
+.metadata/
+.settings/
