@@ -2,39 +2,45 @@
 				xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 				xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 				xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-				xmlns:vm="using:SignalForge.App.ViewModels"
 				mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 				x:Class="SignalForge.App.Views.EditSerialSettingsPopup"
 				Title="EditSerialSettingsPopup"
 				SizeToContent="WidthAndHeight"
 				WindowStartupLocation="CenterOwner"
 				CanResize="False">
-	<Grid Margin="15" RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto" ColumnDefinitions="Auto, *" RowSpacing="12" ColumnSpacing="12">
+	<Grid Margin="18"
+				RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto"
+				ColumnDefinitions="Auto, 220"
+				RowSpacing="12"
+				ColumnSpacing="12">
 		<!-- Port Name -->
-		<TextBlock Grid.Row="0" Text="Port Name" VerticalAlignment="Center"/>
-		<TextBox Grid.Row="0" Grid.Column="1" x:Name="SerialPortInput" />
+		<TextBlock Grid.Row="0" Text="Port" VerticalAlignment="Center"/>
+		<TextBlock Grid.Row="0" Grid.Column="1" x:Name="SerialPortName" />
 
 		<!-- baudrate -->
-		<TextBlock Grid.Row="1" Text="Baudrate" VerticalAlignment="Center"/>
-		<ComboBox Grid.Row="1" Grid.Column="1" x:Name="BaudrateInput" IsEditable="True"/>
+		<TextBlock Grid.Row="1" Text="Baud rate" VerticalAlignment="Center"/>
+		<ComboBox Grid.Row="1" Grid.Column="1" x:Name="BaudrateInput" />
 
 		<!-- databits -->
-		<TextBlock Grid.Row="2" Text="Databits" VerticalAlignment="Center"/>
-		<ComboBox Grid.Row="2" Grid.Column="1" x:Name="DatabitsInput" IsEditable="True"/>
+		<TextBlock Grid.Row="2" Text="Data bits" VerticalAlignment="Center"/>
+		<ComboBox Grid.Row="2" Grid.Column="1" x:Name="DatabitsInput" />
 
 		<!-- parity -->
 		<TextBlock Grid.Row="3" Text="Parity" VerticalAlignment="Center"/>
-		<ComboBox Grid.Row="3" Grid.Column="1" x:Name="ParityInput" IsEditable="True"/>
+		<ComboBox Grid.Row="3" Grid.Column="1" x:Name="ParityInput"/>
 
 		<!-- stopbits -->
 		<TextBlock Grid.Row="4" Text="Stop Bits" VerticalAlignment="Center"/>
-		<ComboBox Grid.Row="4" Grid.Column="1" x:Name="StopbitsInput" IsEditable="True"/>
+		<ComboBox Grid.Row="4" Grid.Column="1" x:Name="StopbitsInput" />
 
 		<!-- handshake -->
 		<TextBlock Grid.Row="5" Text="Handshake" VerticalAlignment="Center"/>
-		<ComboBox Grid.Row="5" Grid.Column="1" x:Name="HandshakeInput" IsEditable="True"/>
+		<ComboBox Grid.Row="5" Grid.Column="1" x:Name="HandshakeInput"/>
 
 		<!-- Save -->
-		<Button Grid.Row="6" Grid.ColumnSpan="2" Content="Save" HorizontalAlignment="Right" VerticalAlignment="Center" Click="SaveSerialSettings" />
+		<StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+			<Button Content="Cancel" Click="CancelSettings"/>
+			<Button Content="Save" Click="SaveSerialSettings" />
+		</StackPanel>
 	</Grid>
 </Window>

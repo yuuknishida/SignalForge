@@ -76,32 +76,31 @@ public partial class MonitorViewModel : ViewModelBase
 				RefreshPorts();
 				UpdateRecordingTime();
 				UpdateLiveAnalysis();
-				string? name = ActiveDevice?.PortName;
-				bool portExists = !string.IsNullOrEmpty(name) && AvailablePorts.Contains(name);
+				string? selectedPort = ActiveDevice?.PortName;
+				bool portExists = !string.IsNullOrWhiteSpace(selectedPort) && AvailablePorts.Contains(selectedPort);
 
+				bool connectedToSelectedPort = SerialPort?.IsOpen == true && string.Equals(SerialPort.PortName, selectedPort, StringComparison.OrdinalIgnoreCase);
+
+				// Port unplugged, deselected or closed underneath us.
+				if (portExists && CurrentState == ConnectionState.Disconnected)
+				{
+					await DisconnectAsync();
+				}
 				// Auto-connect as soon as the selected port is available.
 				if (portExists && CurrentState == ConnectionState.Disconnected)
 				{
 					await ConnectAsync();
 				}
-				// Port unplugged, deselected or closed underneath us.
-				else if (CurrentState == ConnectionState.Connected && (!portExists || SerialPort?.IsOpen != true))
-				{
-					await DisconnectAsync();
-
-					// Clear the selection so we don't immediately reconnect
-					if (ActiveDevice is not null)
-						ActiveDevice.PortName = "";
-				}
+				
 				// Error is held until selection goes away, to avoid retrying every cycle
-				else if (CurrentState == ConnectionState.Error && !portExists)
+				if (CurrentState == ConnectionState.Error && !portExists)
 				{
 					CurrentState = ConnectionState.Disconnected;
 				}
 			}
 			catch (Exception ex)
 			{
-				System.Diagnostics.Debug.WriteLine(ex);
+				Debug.WriteLine(ex);
 			}
 
 			await Task.Delay(150);
@@ -115,20 +114,24 @@ public partial class MonitorViewModel : ViewModelBase
 		var device = ActiveDevice;
 		if (device is null) return;
 		CurrentState = ConnectionState.Connecting;
+		SerialPort? port = null;
 
 		try
 		{
-			var port = device.CreateSerialPort();
+			port = device.CreateSerialPort();
 			await Task.Run(() => port.Open());
 			SerialPort = port;
+			device.IsConnected = true;
 			CurrentState = ConnectionState.Connected;
-			System.Diagnostics.Debug.WriteLine("System Connected");
+			Debug.WriteLine("System Connected");
 		}
 		catch (Exception ex)
 		{
-			System.Diagnostics.Debug.WriteLine($"Connect failed: {ex.Message}");
+			port?.Dispose();
+			SerialPort = null;
+			device.IsConnected = false;
+			Debug.WriteLine($"Connect failed: {ex.Message}");
 			CurrentState = ConnectionState.Error;
-			
 		}
 	}
 
@@ -140,17 +143,35 @@ public partial class MonitorViewModel : ViewModelBase
 		var port = SerialPort;
 		SerialPort = null;
 
-		// close off the UI thread. Close and dispose are guarded separate so that a failure in close does not skip dispose
-		await Task.Run(() =>
-		{
-			try { if (port?.IsOpen == true) port.Close(); }
-			catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Close failed: {ex.Message}"); }
+		if (ActiveDevice is not null) ActiveDevice.IsConnected = false;
 
-			try { port?.Dispose(); }
-			catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Dispose failed: {ex.Message}"); }
-		});
-		System.Diagnostics.Debug.WriteLine("System Disconnected");
+		if (port is not null)
+		{
+			// close off the UI thread. Close and dispose are guarded separate so that a failure in close does not skip dispose
+			await Task.Run(() =>
+			{
+				try { if (port?.IsOpen == true) port.Close(); }
+				catch (Exception ex) { Debug.WriteLine($"Close failed: {ex.Message}"); }
+				finally { port.Dispose(); }
+			});
+		}
 		CurrentState = ConnectionState.Disconnected;
+	}
+
+	public async Task ApplyDeviceSettingsAsync(Device updatedDevice)
+	{
+		if (ActiveDevice is null) return;
+		if (SerialPort is not null) await DisconnectAsync();
+
+		await DisconnectAsync();
+
+		ActiveDevice.Baudrate = updatedDevice.Baudrate;
+		ActiveDevice.DataBits = updatedDevice.DataBits;
+		ActiveDevice.Parity = updatedDevice.Parity;
+		ActiveDevice.StopBits = updatedDevice.StopBits;
+		ActiveDevice.Handshake = updatedDevice.Handshake;
+
+		await ConnectAsync();
 	}
 
 	// Syncs AvailablePorts with the OS, changing only what differs so that UI binding are not reset on every poll

@@ -43,7 +43,7 @@
 					</Grid>
 				</Border>
 				<!-- Serial Settings -->
-				<Button Grid.Column="1" Command="{Binding OpenSerialSettingsPopupCommand}">
+				<Button Grid.Column="1" Click="OpenSerialSettingsPopup">
 					<PathIcon Data="{StaticResource SettingsGearIcon}" Width="16" Height="16"/>
 				</Button>
 				<!-- DISCONNECT/CONNECT -->

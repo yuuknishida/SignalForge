@@ -1,22 +1,38 @@
+using System;
 using System.IO.Ports;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 using SignalForge.Core.Models;
 
 namespace SignalForge.App.Views;
 
 public partial class EditSerialSettingsPopup : Window
 {
+	public Device? EditingDevice { get; private set; }
+
 	public EditSerialSettingsPopup()
 	{
 		InitializeComponent();
 	}
 
-	public EditSerialSettingsPopup(Device device) : this()
+	public EditSerialSettingsPopup(Device device)
 	{
-		SerialPortInput.Text = device.PortName;
+		InitializeComponent();
+		SerialPortName.Text = device.PortName;
+
+		BaudrateInput.ItemsSource = new[]
+		{
+			9600, 19200, 38400, 57600, 115200, 230400, 460800
+		};
+
+		DatabitsInput.ItemsSource = new[] { 5, 6, 7, 8 };
+		ParityInput.ItemsSource = Enum.GetValues<Parity>();
+		StopbitsInput.ItemsSource = new[]
+		{
+			StopBits.One, StopBits.OnePointFive, StopBits.Two
+		};
+		HandshakeInput.ItemsSource = Enum.GetValues<Handshake>();
+
 		BaudrateInput.SelectedItem = device.Baudrate;
 		DatabitsInput.SelectedItem = device.DataBits;
 		ParityInput.SelectedItem = device.Parity;
@@ -26,15 +42,29 @@ public partial class EditSerialSettingsPopup : Window
 
 	public void SaveSerialSettings(object? sender, RoutedEventArgs e)
 	{
-		Device device = new Device
+		if (BaudrateInput.SelectedItem is not int baudRate ||
+				DatabitsInput.SelectedItem is not int dataBits ||
+				ParityInput.SelectedItem is not Parity parity ||
+				StopbitsInput.SelectedItem is not StopBits stopBits ||
+				HandshakeInput.SelectedItem is not Handshake handshake)
+			return;
+
+
+		EditingDevice = new Device
 		{
-			Baudrate = (int)BaudrateInput.SelectedItem!,
-			DataBits = DatabitsInput.SelectedIndex!,
-			Parity = (Parity)ParityInput.SelectedItem!,
-			StopBits = (StopBits)StopbitsInput.SelectedItem!,
-			Handshake = (Handshake)HandshakeInput.SelectedItem!
+			PortName = SerialPortName.Text!,
+			Baudrate = baudRate,
+			DataBits = dataBits,
+			Parity = parity,
+			StopBits = stopBits,
+			Handshake = handshake
 		};
 
 		Close(EditDialogResult.Saved);
+	}
+
+	public void CancelSettings(object? sender, RoutedEventArgs e)
+	{
+		Close(EditDialogResult.Cancelled);
 	}
 }
